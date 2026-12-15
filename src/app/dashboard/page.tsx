@@ -241,7 +241,8 @@ export default function DashboardPage() {
     { week: 9, numQuestions: 4 }, 
     { week: 10, numQuestions: 3 },
     { week: 11, numQuestions: 3 },
-    { week: 12, numQuestions: 4 }
+    { week: 12, numQuestions: 4 },
+    { week: 13, numQuestions: 4 }
     // Add more weeks as needed
   ];
 

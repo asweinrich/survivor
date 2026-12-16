@@ -162,13 +162,13 @@ const RulesPage = () => {
                           >
                             ×
                           </button>
-                          Picking the correct Sole Survivor earns your tribe a 100 point bonus.
+                          Picking the correct Sole Survivor earns your tribe a 500 point bonus.
                         </div>
                       )}
                       Correct Sole Survivor Bonus
                     </td>
 
-                    <td className="p-2 border border-stone-700">100</td>
+                    <td className="p-2 border border-stone-700">500</td>
                   </tr>
                   {scoringValues.map((score, index) => (
                     <tr key={index}>

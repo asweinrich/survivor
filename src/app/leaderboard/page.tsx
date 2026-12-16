@@ -32,6 +32,57 @@ function matchesSearch(item: any, query: string) {
   return tribeName.includes(q) || playerName.includes(q);
 }
 
+type PayoutTribe = {
+  id: number;
+  paid: boolean;
+  score?: number;
+  pickemPoints?: number;
+};
+
+const TRIBE_PRIZES = [308, 220, 172, 135, 111, 86, 74, 62, 37, 25];
+const PICKEM_PRIZES = [164, 102, 74, 45, 25];
+
+function buildPayoutMap(tribes: PayoutTribe[], isPickem: boolean) {
+  const prizes = isPickem ? PICKEM_PRIZES : TRIBE_PRIZES;
+  const eligible = tribes.filter((tribe) => tribe.paid);
+  const payouts = new Map<number, { amount: number; place: number }>();
+
+  const getScore = (tribe: PayoutTribe) =>
+    isPickem ? tribe.pickemPoints : tribe.score;
+
+  for (let i = 0; i < eligible.length;) {
+    let end = i + 1;
+    while (end < eligible.length && getScore(eligible[end]) === getScore(eligible[i])) {
+      end++;
+    }
+
+    if (i < prizes.length) {
+      const total = prizes.slice(i, end).reduce((sum, prize) => sum + prize, 0);
+      const amount = total / (end - i);
+
+      for (let j = i; j < end; j++) {
+        payouts.set(eligible[j].id, { amount, place: i + 1 });
+      }
+    }
+
+    i = end;
+  }
+
+  return payouts;
+}
+
+function payoutBarClass(place: number) {
+  if (place === 1) return 'bg-yellow-500/90';
+  if (place === 2) return 'bg-zinc-400';
+  if (place === 3) return 'bg-amber-600/80';
+  return 'bg-green-700';
+}
+
+function formatPayout(amount: number) {
+  const rounded = Math.round(amount * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
+}
+
 export default function Leaderboard() {
   const { season } = useSeason();
   const [expandedTribes, setExpandedTribes] = useState<number[]>([]);
@@ -188,6 +239,7 @@ export default function Leaderboard() {
 
   // Main leaderboard rendering function (tribe or pickem)
   function renderLeaderboard(data: any[], isPickem: boolean, hasUnfilteredData: boolean) {
+    
     if (loading || (isPickem && pickemLoading)) {
       return (
         <div className="flex flex-col justify-center items-center py-10">
@@ -213,6 +265,10 @@ export default function Leaderboard() {
         </div>
       );
     }
+
+    const payoutMap = String(season) === '51'
+      ? buildPayoutMap(isPickem ? pickemTribes : rankedTribes, isPickem)
+      : new Map<number, { amount: number; place: number }>();
 
     return data.map((tribe: any) => {
       // For pickem leaderboard, use pickemPoints instead of score
@@ -376,7 +432,28 @@ export default function Leaderboard() {
 
               
             </div>
+
+
+
           </div>
+
+
+          {payoutMap.has(tribe.id) && (() => {
+            const payout = payoutMap.get(tribe.id)!;
+
+            return (
+              <div className={`max-w-[96%] py-0.5 px-3 flex mx-auto justify-between rounded-b-lg text-stone-900 ${payoutBarClass(payout.place)}`}>
+                <span className="text-xl leading-tight font-lostIsland tracking-widest">
+                  projected payout:
+                </span>
+                <span className="text-xl font-lostIsland tracking-widest">
+                  {formatPayout(payout.amount)}
+                </span>
+              </div>
+            );
+          })()}
+
+          
         </div>
       );
     });

@@ -444,7 +444,7 @@ export default function Leaderboard() {
             return (
               <div className={`max-w-[96%] py-0.5 px-3 flex mx-auto justify-between rounded-b-lg text-stone-900 ${payoutBarClass(payout.place)}`}>
                 <span className="text-xl leading-tight font-lostIsland tracking-widest">
-                  projected payout:
+                  payout:
                 </span>
                 <span className="text-xl font-lostIsland tracking-widest">
                   {formatPayout(payout.amount)}
@@ -453,7 +453,7 @@ export default function Leaderboard() {
             );
           })()}
 
-          
+
         </div>
       );
     });
